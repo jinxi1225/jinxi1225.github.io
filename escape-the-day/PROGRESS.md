@@ -6,8 +6,8 @@
 
 - 项目位于 [jinxi1225/jinxi1225.github.io](https://github.com/jinxi1225/jinxi1225.github.io) 的 [codex/escape-the-day 分支](https://github.com/jinxi1225/jinxi1225.github.io/tree/codex/escape-the-day/escape-the-day) 下的 escape-the-day/ 目录。
 - 以 f79d030 为起点，保留了原来的玩法方向、仓库结构和主分支上的旧版本。初始仓库包含引擎、地图和旧通关记录。
-- 9af3964 加入回合、追逐、道具、五张地图、存档与规则测试。a50e34e 加入可玩的双语页面、素材、声音和浏览器测试。这两次提交均已推送并核对远端。
-- 游戏分支等待合并。本轮没有改动仓库可见性、默认分支或 Pages 发布源。尚无核实过的 GitHub Pages 正式游戏链接。
+- 9af3964 加入回合、追逐、道具、五张地图、存档与规则测试。a50e34e 加入可玩的双语页面、素材、声音和浏览器测试。04544d4 加入中文全流程触控回归、短屏布局和组员文档。三次实现提交均已推送并核对远端。
+- [合并请求 #1](https://github.com/jinxi1225/jinxi1225.github.io/pull/1) 已创建，目标为 main，等待合并。本轮没有改动仓库可见性、默认分支或 Pages 发布源。尚无核实过的 GitHub Pages 正式游戏链接。
 
 ## 2026-12-13 · 首版实现与验收
 
