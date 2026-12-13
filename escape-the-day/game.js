@@ -28,6 +28,7 @@
     noticeTimer=setTimeout(()=>$('#toast').textContent='',2400);
   }
   function sync() {
+    document.title=zh()?'逃离HKU！':'Run HKU Run';
     document.documentElement.lang=zh()?'zh-Hans':'en';
     document.body.classList.toggle('reduced',prefs.reduced);
     Sound.configure(prefs,s?.l.art ?? -1);
@@ -50,13 +51,13 @@
     app.innerHTML=`<section class="home">
       <div class="utilities">${square('sound', (prefs.sfx||prefs.music)&&prefs.volume?'sound':'mute','sound')}${language()}</div>
       <div class="splash">
-        <h1>${logo()}</h1>
+        <h1>${logo(zh())}</h1>
         <nav class="choices" aria-label="${t('menu')}">
         ${menuEntries.map(([key,img],i)=>button(key,icon(img)+`<span>${t(key)}</span>`+icon('arrow'),'choice'+(i===0?' gold':''),
           key==='resume'&&prefs.last===null?'disabled':'')).join('')}
         </nav>
       </div>
-      <footer><div class="keyguide"><kbd>↑</kbd><kbd>↓</kbd> ${t('choose')} <kbd>Enter</kbd> ${t('confirm')}</div><span>ESCAPE THE DAY <b>v1.0</b></span></footer>
+      <footer><div class="keyguide"><kbd>↑</kbd><kbd>↓</kbd> ${t('choose')} <kbd>Enter</kbd> ${t('confirm')}</div><span>${document.title} <b>v1.1</b></span></footer>
     </section>`;
     menuIndex=0;
   }

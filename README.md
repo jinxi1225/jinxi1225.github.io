@@ -1,4 +1,4 @@
-# Escape the Day · 捕盗迷局
+# Run HKU Run · 逃离HKU！
 
 **[▶ 在线玩游戏](https://jinxi1225.github.io/escape-the-day/)** · [下载游戏 ZIP](https://github.com/jinxi1225/jinxi1225.github.io/archive/refs/heads/main.zip) · [操作说明与通关提示](escape-the-day/README.md)
 
@@ -6,7 +6,7 @@
 
 [手机扫码试玩 · 下载二维码](https://jinxi1225.github.io/escape-the-day/assets/play.png)
 
-<img src="escape-the-day/assets/play.png" width="164" alt="扫码打开 Escape the Day">
+<img src="escape-the-day/assets/play.png" width="164" alt="扫码打开 Run HKU Run">
 
 ## 项目文档
 

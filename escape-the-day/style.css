@@ -224,6 +224,14 @@ body[data-theme=mtr]{--ground:#254463;--frame:#101d38;--accent:#70e5db}
 .hero,.foe{z-index:6}
 .hero svg,.foe svg{width:96%;height:96%;filter:drop-shadow(1px 2px 0 #2f1e3155)}
 .foe{z-index:5}
+.pursuer-art{
+  display:block;position:relative;width:100%;height:100%;flex:none;
+  background:url("assets/pursuers.svg") no-repeat left center / 300% 100%;
+}
+.pursuer-3{background-position:center}
+.pursuer-4{background-position:right center}
+.foe .pursuer-art{transform:scale(1.1);filter:drop-shadow(1px 2px 0 #29173555)}
+.foe .pursuer-2{transform:scale(1.22)}
 .piece.exit{animation:gate 1.15s steps(4) infinite;filter:drop-shadow(0 0 4px #c6ffc2)}
 @keyframes gate{50%{filter:brightness(1.2) drop-shadow(0 0 6px #95ffd5)}}
 .cell.hazard:before{background:repeating-linear-gradient(135deg,#ff831841 0 5px,#fe322473 5px 10px);border:2px solid #d93227;z-index:3}

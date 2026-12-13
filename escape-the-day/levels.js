@@ -57,7 +57,7 @@ const LEVELS = (function createLevels() {
     },
     {
       name: 'Group Project Nightmare', time: '13:00', theme: 'classroom',
-      enemy: 'Free-Riding Teammate', cn: '甩锅划水组员',
+      enemy: 'Free-Riding Trio', cn: '划水三人组',
       skill: { cooldown: 4, range: 2 },
       names: ['Draft Papers', 'Marker Bucket', 'Portable Whiteboard'],
       zhn: ['草稿纸捆', '马克笔桶', '便携白板支架'],

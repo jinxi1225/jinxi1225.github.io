@@ -1,8 +1,14 @@
-# 项目进度 · Escape the Day
+# 项目进度 · Run HKU Run
 
-更新于 2026-12-13。当前版本为 v1.0，游戏入口为 [index.html](index.html)。[操作和部署教程](README.md) · [原始需求](PROMPT.md) · [后续方向](ROADMAP.md)
+更新于 2026-12-13。v1.1 开发中，游戏入口为 [index.html](index.html)。[操作和部署教程](README.md) · [原始需求](PROMPT.md) · [后续方向](ROADMAP.md)
 
-## 仓库与当前状态
+## 2026-12-13 · v1.1
+
+开发分支 [codex/run-hku-run](https://github.com/jinxi1225/jinxi1225.github.io/tree/codex/run-hku-run/escape-the-day)，从 main 的 0613e2a 开始。新版中英文标题已在 Chromium 中核对。后三关从用户上传的同一张 SVG 分别取出三人组、奶龙和奶奶，角色选择以外的各处追逐者图像共用同一套代码。保留原地址和存档键。
+
+已使用正式引擎复现旧版五关均能不消耗道具逃脱。正在调整路线和道具布局，完成后更新通关记录。
+
+## v1.0 仓库与发布记录
 
 - 项目位于 [jinxi1225/jinxi1225.github.io](https://github.com/jinxi1225/jinxi1225.github.io) 的 [codex/escape-the-day 分支](https://github.com/jinxi1225/jinxi1225.github.io/tree/codex/escape-the-day/escape-the-day) 下的 escape-the-day/ 目录。
 - 以 f79d030 为起点，保留了原来的玩法方向、仓库结构和主分支上的旧版本。初始仓库包含引擎、地图和旧通关记录。

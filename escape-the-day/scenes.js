@@ -36,16 +36,16 @@ const Scenes = [
   {
     name: ["Group Project Nightmare", "小组作业噩梦"],
     place: ["Group study room", "小组讨论室"],
-    story: ["Your teammate just opened the shared document for the first time to add their name.", "组员第一次打开共享文档，给自己署了个名。"],
+    story: ["Three teammates just opened the shared document. They added three names.", "三个组员终于打开了共享文档。新增内容共计三个名字。"],
     skill: ["Extra Work", "额外任务"],
     trait: ["Clingy and lazy", "黏人、爱偷懒"],
-    rule: ["Within 2 clear tiles, your teammate can cost you your next move, then needs 4 turns to recharge.", "相距 2 格内且无遮挡时，组员会让你的下次移动变成等待，冷却 4 回合。"],
+    rule: ["Within 2 clear tiles, the trio can cost you your next move, then needs 4 turns to recharge.", "相距 2 格内且无遮挡时，组员会让你的下次移动变成等待，冷却 4 回合。"],
     terrain: ["Duck behind whiteboards or partitions to break sight, or move folding chairs by hand.", "躲到白板或隔断后能避开视线，折叠桌椅可徒手搬开。"],
-    quote: ["Can you finish my part as well?", "我的部分你也顺手做了吧？"],
+    quote: ["Can you finish our parts as well?", "我们的部分你也顺手做了吧？"],
     fail: ["Congratulations, you're doing the entire group project.", "恭喜你，整个小组作业都归你了。"],
     items: [
       ["Clear adjacent handouts or hide yourself in flying papers for 2 turns.", "清理相邻讲义，或用飞纸掩护自己 2 回合。"],
-      ["Spill markers beside you for 3 turns. Your teammate slips and loses 1 move.", "在身旁撒下马克笔，3 回合内组员踩中就停一步。"],
+      ["Spill markers beside you for 3 turns. The trio slips and loses 1 move.", "在身旁撒下马克笔，3 回合内组员踩中就停一步。"],
       ["Remove 1 HP from any adjacent breakable obstacle or block a nearby tile for 3 turns.", "削减相邻可破坏障碍 1 点耐久，或封住身旁一格 3 回合。"]
     ]
   },

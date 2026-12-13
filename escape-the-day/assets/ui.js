@@ -25,22 +25,21 @@ const UI = (() => {
 
   // Stacked arcade lettering. Each binary row describes one line of pixels.
   const letters = {
-    E:[31,31,24,30,24,31,31], S:[15,31,24,14,3,31,30], C:[15,31,24,24,24,31,15],
-    A:[14,31,27,27,31,27,27], P:[30,31,27,31,30,24,24],
-    T:[31,31,14,14,14,14,14], H:[27,27,27,31,27,27,27], M:[99,119,127,107,99,99,99],
-    G:[15,31,24,27,27,31,15], I:[7,7,7,7,7,7,7], R:[30,31,27,30,30,27,27]
+    R:[30,31,27,31,30,27,27], U:[27,27,27,27,27,31,14],
+    N:[99,115,123,127,111,103,99], H:[27,27,27,31,27,27,27],
+    K:[27,27,30,28,30,27,27], '!':[7,7,7,7,2,0,7]
   };
   function word(label,x,y,w,h,color,side) {
     let path='', col=0;
     for(const letter of label) {
-      const width = letter==='M'?7:letter==='I'?3:5;
+      const width = letter==='N'?7:letter==='!'?3:5;
       letters[letter].forEach((bits,row)=>{
         for(let i=0;i<width;i++) if(bits & (1<<(width-i-1))) path+=`M${col+i} ${row}h1.02v1.02h-1.02z`;
       });
       col+=width+1;
     }
     // Draw all strokes behind all letter faces to avoid visible internal seams.
-    const id = 'face'+label;
+    const id = 'face'+y+'x'+x;
     return `<g transform="translate(${x} ${y}) scale(${w/(col-1)} ${h/7})">
       <defs><path id="${id}" d="${path}"/></defs>
       <g fill="${ink}" stroke="${ink}" stroke-width="1.28"><use href="#${id}" y=".85"/><use href="#${id}"/></g>
@@ -48,24 +47,27 @@ const UI = (() => {
     </g>`;
   }
   const sparkle=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" fill="#fff7a5" stroke="${ink}" stroke-width="3" d="M0 -19h5v9h5v5h9V5h-9v5H5v9H-5v-9h-5V5h-9V-5h9v-5h5v-9Z"/>`;
-  function logo() {
-    return `<svg class="logo" role="img" aria-label="Escape the Magistrate 捕盗迷局" viewBox="0 0 620 293" xmlns="http://www.w3.org/2000/svg">
+  function logo(zh) {
+    return `<svg class="logo" role="img" aria-label="${zh?'逃离HKU！':'Run HKU Run'}" viewBox="0 0 620 293" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="snow" x1="0" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".59" stop-color="#fffef3"/><stop offset=".6" stop-color="#d4f2ff"/><stop offset="1" stop-color="#a4ddf6"/></linearGradient>
       <linearGradient id="sun" x1="0" x2="0" y2="1"><stop stop-color="#fff797"/><stop offset=".26" stop-color="#ffdf43"/><stop offset=".56" stop-color="#ffd02b"/><stop offset=".565" stop-color="#ffb318"/><stop offset="1" stop-color="#ff9612"/></linearGradient>
     </defs>
     <g transform="translate(12 16) rotate(-4 305 128) skewX(-7)">
-      ${word('ESCAPE',64,5,374,89,'snow','#598dcd')}
-      ${word('THE',459,45,118,49,'snow','#598dcd')}
-      ${word('MAGISTRATE',25,116,573,77,'sun','#d65419')}
-      ${sparkle(25,67,.95)}${sparkle(54,31,.53)}${sparkle(515,13,.83)}${sparkle(553,19,.45)}
+      ${zh ? `<g text-anchor="middle" font-family="sans-serif" font-weight="1000" font-size="105" transform="translate(310 90) scale(1.36 1)" stroke-linejoin="round">
+        <text y="6" fill="${ink}" stroke="${ink}" stroke-width="17">逃离</text>
+        <text fill="url(#snow)" stroke="${ink}" paint-order="stroke" stroke-width="14">逃离</text>
+      </g>` : word('RUN',56,9,247,81,'snow','#598dcd')+word('HKU',334,9,221,81,'snow','#598dcd')}
+      ${word(zh?'HKU!':'RUN',117,109,386,81,'sun','#d65419')}
+      <path stroke="${ink}" stroke-width="6" fill="#ffda42" d="M18 120h79v15H18zM42 151h55v12H42zm481 -31h79v15h-79zm0 31h55v12h-55z"/>
+      ${sparkle(20,55,.95)}${sparkle(34,23,.5)}${sparkle(587,59,.9)}${sparkle(577,92,.45)}
     </g>
     <g transform="translate(310,235) rotate(-3)" stroke="${ink}" stroke-width="5">
       <path fill="#ba3234" d="M-120 -10h-49l12 18 -12 19h54l12 -12h206l12 12h54l-12 -19 12 -18h-49z"/>
       <path fill="#ff5342" d="M-129 -24h258v44h-258z"/>
       <path fill="none" stroke="#ff9c61" stroke-width="3" d="M-126 -20h253"/>
       <path fill="none" stroke="#c63033" stroke-width="5" d="M-126 15h253"/>
-      <text x="6" y="8" fill="#fffeed" stroke="none" text-anchor="middle" font-family="sans-serif" font-weight="1000" font-size="30" letter-spacing="12">捕盗迷局</text>
+      <text x="0" y="8" fill="#fffeed" stroke="none" text-anchor="middle" font-family="sans-serif" font-weight="1000" font-size="${zh?25:30}" letter-spacing="${zh?1:3}">${zh?'Run HKU Run':'逃离HKU！'}</text>
       ${sparkle(-102,-2,.55)}${sparkle(102,-2,.55)}
     </g></svg>`;
   }
