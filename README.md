@@ -1,7 +1,21 @@
-# jinxi1225.github.io
+# Escape the Day · 捕盗迷局
 
-## Escape the Day · 捕盗迷局
+**[▶ 在线玩游戏](https://jinxi1225.github.io/escape-the-day/)** · [下载游戏 ZIP](https://github.com/jinxi1225/jinxi1225.github.io/archive/refs/heads/main.zip) · [操作说明与通关提示](escape-the-day/README.md)
 
-[游戏说明与 GitHub Pages 教程](escape-the-day/README.md) · [原始需求](escape-the-day/PROMPT.md) · [项目进度](escape-the-day/PROGRESS.md) · [后续方向](escape-the-day/ROADMAP.md)
+从早晨山道到晚高峰港铁站，用五个回合制谜题体验港大学生的一天。电脑可以用方向键或 WASD，手机可以点地图或十字键。右上角切换中文。
 
-下载并解压仓库后，打开 `escape-the-day/index.html` 即可开始。
+[手机扫码试玩 · 下载二维码](https://jinxi1225.github.io/escape-the-day/assets/play.png)
+
+<img src="escape-the-day/assets/play.png" width="164" alt="扫码打开 Escape the Day">
+
+## 项目文档
+
+| 点开文件 | 内容 |
+| --- | --- |
+| [PROMPT.md · 原始需求](escape-the-day/PROMPT.md) | 初始 23 节需求与每轮追加的指令 |
+| [PROGRESS.md · 项目进度](escape-the-day/PROGRESS.md) | 已完成内容、五关实测结果、版本记录和已知限制 |
+| [ROADMAP.md · 未来修改方向](escape-the-day/ROADMAP.md) | 待验证事项、后续优化和第六关方案 |
+
+三个文件保存在 [escape-the-day 文件夹](escape-the-day/)。每次优化随代码一起更新，合并到 main 后这里会显示新版本。点开文件后的 History 可查看历史版本。
+
+若使用下载版，请完整解压仓库，再打开 `escape-the-day/index.html`。
