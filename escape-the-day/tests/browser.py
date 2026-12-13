@@ -341,6 +341,56 @@ def tablet(browser, url):
         print(f"PASS 768×1024 tablet launch and touch movement on {url}", flush=True)
 
 
+def touch_campaign(browser, url):
+    """Replay the same routes in Chinese with touch alone, including targeted items."""
+    with session(browser, url, 375, 667, is_mobile=True, has_touch=True) as page:
+        control(page, "language").tap()
+        control(page, "settings").tap()
+        modal(page, "toggle", '[data-key="reduced"]').tap()
+        page.locator("#dialog .primary").tap()
+        control(page, "newGame").tap()
+        modal(page, "begin").tap()
+        for k, route in enumerate(ROUTES):
+            if k:
+                modal(page, "continue").tap()
+            modal(page, "start").tap()
+            if k == 0:
+                modal(page, "skip").tap()
+            for turn, command in enumerate(route):
+                ready(page, turn)
+                if command["t"] == "move":
+                    control(page, "move", f'[data-d="{command["d"]}"]').tap()
+                elif command["t"] == "wait":
+                    control(page, "wait").tap()
+                else:
+                    if command["t"] == "item":
+                        control(page, "slot", f'[data-slot="{command["slot"]}"]').tap()
+                        control(page, "mode", f'[data-mode="{command["mode"]}"]').tap()
+                    else:
+                        assert command["t"] == "interact"
+                        control(page, "interact").tap()
+                    cell(page, command["z"]).tap()
+            expect(page.locator("#dialog-title")).to_have_text("逃脱成功")
+            record = saved(page)["best"][k]
+            assert record["turn"] == len(route) and record["stars"] == 3
+            print(f"PASS Chinese touch level {k+1}, {len(route)} turns, 3 stars", flush=True)
+        modal(page, "summary").tap()
+        expect(page.locator("#dialog .record")).to_contain_text(str(sum(map(len, ROUTES))))
+        modal(page, "menu").tap()
+        control(page, "resume").tap()
+        modal(page, "start").tap()
+        ready(page, 0)
+        # On the largest map all the movement buttons must remain in view.
+        sizes = [(320, 568), (375, 667), (390, 844), (412, 915), (568, 320),
+                 (844, 390), (768, 1024), (1024, 600), (1024, 768), (1366, 768), (1440, 900)]
+        for width, height in sizes:
+            page.set_viewport_size({"width": width, "height": height})
+            check_width(page)
+            for button in control(page, "move").all():
+                expect(button).to_be_in_viewport(ratio=0.99)
+        print(f"PASS movement controls at {len(sizes)} viewport sizes", flush=True)
+
+
 def main():
     binary = os.environ.get("CHROMIUM") or shutil.which("chromium")
     with sync_playwright() as playwright, local_game() as url:
@@ -354,6 +404,7 @@ def main():
             with session(browser, url, 390, 844, has_touch=True, is_mobile=True, storage_state=state) as page:
                 phone(page)
             tablet(browser, url)
+            touch_campaign(browser, url)
             try:
                 tablet(browser, (ROOT / "index.html").as_uri())
             except FileProtocolBlocked:
