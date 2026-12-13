@@ -28,6 +28,7 @@
     noticeTimer=setTimeout(()=>$('#toast').textContent='',2400);
   }
   function sync() {
+    document.title=zh()?'逃离HKU！':'Run HKU Run';
     document.documentElement.lang=zh()?'zh-Hans':'en';
     document.body.classList.toggle('reduced',prefs.reduced);
     Sound.configure(prefs,s?.l.art ?? -1);
@@ -50,13 +51,13 @@
     app.innerHTML=`<section class="home">
       <div class="utilities">${square('sound', (prefs.sfx||prefs.music)&&prefs.volume?'sound':'mute','sound')}${language()}</div>
       <div class="splash">
-        <h1>${logo()}</h1>
+        <h1>${logo(zh())}</h1>
         <nav class="choices" aria-label="${t('menu')}">
         ${menuEntries.map(([key,img],i)=>button(key,icon(img)+`<span>${t(key)}</span>`+icon('arrow'),'choice'+(i===0?' gold':''),
           key==='resume'&&prefs.last===null?'disabled':'')).join('')}
         </nav>
       </div>
-      <footer><div class="keyguide"><kbd>↑</kbd><kbd>↓</kbd> ${t('choose')} <kbd>Enter</kbd> ${t('confirm')}</div><span>ESCAPE THE DAY <b>v1.0</b></span></footer>
+      <footer><div class="keyguide"><kbd>↑</kbd><kbd>↓</kbd> ${t('choose')} <kbd>Enter</kbd> ${t('confirm')}</div><span>${document.title} <b>v1.1</b></span></footer>
     </section>`;
     menuIndex=0;
   }
@@ -293,6 +294,11 @@
     if(s.stun||s.enemySlow||s.lure) return enemyState();
     return t('goal');
   }
+  function clearHint(type,hp) {
+    if(ITEMS.byHand(type,hp)) return t('byHand');
+    const names=ITEMS.toolsFor(s.l,type).map(id=>itemName(s.k,id));
+    return t('needs')+' · '+names.join(' / ');
+  }
   function showCell(z,inRange,danger) {
     const {l,k}=s;
     const tile=ENGINE.tile(s,z);
@@ -308,6 +314,10 @@
     if(hp) {
       pieces+=`<i class="hp">${'<u></u>'.repeat(hp)}</i>`;
       desc.push(t('durability')+' '+hp);
+      if(!ITEMS.byHand(tile,hp)) {
+        desc.push(clearHint(tile,hp));
+        pieces+='<i class="tool-mark"></i>';
+      }
       if(l.grid[Math.floor(z/l.n)][z%l.n]==='2' && hp===1) pieces+='<i class="crack"></i>';
     }
     if(s.items[z]!==undefined) {
@@ -372,11 +382,14 @@
   function guide() {
     const {l,k}=s;
     phase='PAUSED';
-    const props=Array.from(new Set(l.types)).filter(id=>id!=='floor');
-    const legend=props.map(id=>{
-      const z=l.types.indexOf(id);
+    const props=new Map();
+    l.types.forEach((id,z)=>{
       const rule=l.grid[Math.floor(z/l.n)][z%l.n];
-      const info={'#':t('solid'),s:t('penalty'),b:t('coverTag')}[rule]||t('durability')+' '+rule;
+      if(id!=='floor') props.set(id+rule,{id,rule});
+    });
+    const legend=[...props.values()].map(({id,rule})=>{
+      const info={'#':t('solid'),s:t('penalty'),b:t('coverTag')}[rule] ||
+        t('durability')+' '+rule+' · '+clearHint(id,Number(rule));
       return `<div>${tileArt(Tiles.object(id))}<span>${t(id)}<small>${info}</small></span></div>`;
     }).join('');
     panel('guide',t('inspect'),`<div class="legend">${legend}</div><p>${local(Scenes[k].terrain)}</p>
@@ -467,7 +480,9 @@
     }
     const d=directions.findIndex((_,i)=>ENGINE.adj(s,s.p,i)===z);
     if(d===-1 || !ENGINE.pass(s,z)) {
-      toast(cells[z].title+' · '+(ENGINE.legal(s,{t:'interact',z})?t('interact'):t('blocked')));
+      const hp=ENGINE.hp(s,z), type=ENGINE.tile(s,z);
+      if(hp) toast(t(type)+' · '+clearHint(type,hp));
+      else toast(cells[z].title+' · '+t('blocked'));
       return;
     }
     act({t:'move',d});
@@ -478,7 +493,12 @@
     if(locked()||dialog.open||s.over||!['PLAYER_TURN','TARGET_SELECTION'].includes(phase)) return;
     if(selection && action.t!==selection.t) return;
     const old=s, next=ENGINE.step(s,action);
-    if(next===s) return toast(t('blocked'));
+    if(next===s) {
+      // Keyboard and touch movement get the same free hint as tapping a lock.
+      const z=action.t==='move'?ENGINE.adj(s,s.p,action.d):-1;
+      if(ENGINE.hp(s,z)) return tap(z);
+      return toast(t('blocked'));
+    }
     const token=attempt;
     phase='ENEMY_TURN';
     document.body.dataset.phase=phase;

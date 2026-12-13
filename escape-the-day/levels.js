@@ -12,20 +12,20 @@ const LEVELS = (function createLevels() {
       names: ['Portable Breakfast Bag', 'Stone', 'Branch'],
       zhn: ['便携早餐袋', '石块', '树枝'],
       modes: [['lure'], ['clear', 'stun'], ['clear', 'trap']],
-      par: 18, gold: 14, budget: 1,
+      par: 18, gold: 14, budget: 2,
       tiles: {
-        '#': ['tree', '#'], T: ['trunk', '2'], O: ['rock', '2'],
+        '#': ['tree', '#'], T: ['trunk', '2'], t: ['trunk', '1'], O: ['rock', '2'],
         '~': ['slope', 's'], B: ['bush', 'b']
       },
-      // 往上捡早餐会触发直线预警。继续上山即可躲开，左边林道也能走。
+      // 往上捡早餐触发预警。左侧捡石走近道，也可以引开野猪，绕到右侧。
       map: [
-        '##..b.X#',
+        '##....X#',
         '#..##...',
         '..~..B.#',
-        '.#O#..T.',
-        '..c..#.b',
-        '#..T..~.',
-        '.a...bE.',
+        '#t##t###',
+        '.bc.b#O.',
+        '#..T..~c',
+        '.a....E.',
         '.P.#B..#'
       ]
     },
@@ -36,20 +36,20 @@ const LEVELS = (function createLevels() {
       names: ['Heavy Book', 'Stack of Assignments', 'Library Cart'],
       zhn: ['厚重书本', '一沓作业', '移动书推车'],
       modes: [['clear', 'barrier'], ['trap'], ['clear', 'barrier']],
-      par: 23, gold: 18, budget: 1,
+      par: 23, gold: 18, budget: 3,
       tiles: {
         '#': ['shelf', '#'], '@': ['desk', '#'], B: ['books', '1'],
         '~': ['stairs', 's'], D: ['divider', '1']
       },
-      // 西侧的长走廊更安全，用书本或推车移开隔断可以少绕路。
+      // 西侧走廊与东侧过道都需要打开隔断，注意助教的预判。
       map: [
         '.....#..X#',
         '.#D#...#..',
-        '..b#.D.#..',
-        '.#.#.#...#',
+        '...#DD.#..',
+        'D#D#.#..D#',
         '.#..D###..',
         '.#.~~..c#.',
-        '....#E..#.',
+        '.ba.#E..#.',
         '.c..#.#.b.',
         '.Pa.D.B...',
         '#..~..##@#'
@@ -57,29 +57,29 @@ const LEVELS = (function createLevels() {
     },
     {
       name: 'Group Project Nightmare', time: '13:00', theme: 'classroom',
-      enemy: 'Free-Riding Teammate', cn: '甩锅划水组员',
-      skill: { cooldown: 4, range: 2 },
+      enemy: 'Free-Riding Trio', cn: '划水三人组',
+      skill: { cooldown: 4, range: 3 },
       names: ['Draft Papers', 'Marker Bucket', 'Portable Whiteboard'],
       zhn: ['草稿纸捆', '马克笔桶', '便携白板支架'],
       modes: [['clear', 'hide'], ['trap'], ['clear', 'barrier']],
-      par: 28, gold: 23, budget: 2,
+      par: 31, gold: 27, budget: 3,
       tiles: {
         '#': ['desk', '#'], L: ['papers', '1'], W: ['whiteboard', '2'],
         H: ['chairs', '1'], Q: ['partition', '1']
       },
-      // 东边可推开隔断。西边有白板可以临时堵路，草稿纸可以清走讲义。
+      // 西侧是讲义，东侧是隔断。先决定往哪走，再决定用哪件道具摆脱三人组。
       map: [
-        '##..W..b..##',
+        '##..W..#..##',
         '.Pc....Q#...',
-        '.a##L#.##W..',
-        'c.#....Q..#.',
-        '..#....#H.#.',
-        '.....W##..#a',
-        '.H##.L.b#...',
-        '..E#.#..##.#',
-        'W..#.L#..H..',
-        '..b..#..W.#.',
-        '.##..#c...X.',
+        '.a##L#a##W..',
+        'c.#.b.EQ..#.',
+        '.a.....#H.#.',
+        'L###LW##..#.',
+        '.H##...b#...',
+        'L###L#.###L#',
+        '..L#.L#..H..',
+        '.....#..W.#.',
+        '.##..#....X.',
         '........##..'
       ]
     },
@@ -89,23 +89,23 @@ const LEVELS = (function createLevels() {
       skill: { cooldown: 3, range: 4 },
       names: ['Soundproof Foam', 'Heavy Folder', 'Large Poster Board'],
       zhn: ['隔音海绵块', '厚重文件夹', '大型海报板'],
-      modes: [['shield'], ['clear', 'interrupt'], ['clear', 'barrier']],
+      modes: [['shield', 'clear'], ['clear', 'interrupt'], ['clear', 'barrier']],
       par: 32, gold: 25, budget: 2,
       tiles: {
-        '#': ['panel', '#'], O: ['pillar', '#'], S: ['stand', '1']
+        '#': ['panel', '#'], O: ['pillar', '#'], S: ['stand', '1'], H: ['stand', '2'], V: ['speaker', '1']
       },
-      // 正面迎击可以用文件夹打断蓄力，也可以戴上海绵，绕到隔音板后面。
+      // V 是音箱，海绵能封音。H 是双层展板，文件夹和海报板都能移开它。
       map: [
-        '##....#b....X#',
+        '##....#.....X#',
         '..O.#...##.#..',
         '.#..#S#....#..',
-        'c#.O...O#..#.S',
-        '...##..##.##..',
-        '.O.E..b.....#.',
+        '.#.O...O#..#.S',
+        'V####H###V##H#',
+        '.O....b.......',
         '.##.#.O.##S.#.',
-        '....#....#...a',
-        '..O.#.S#.O.##.',
-        '.......#...#..',
+        '..c.#....#...a',
+        '..OH#VS#HO.##V',
+        '......E#...#..',
         '.##b.a...#...c',
         '..S.###.##.O..',
         '#.Pa....S...#.',
@@ -119,26 +119,26 @@ const LEVELS = (function createLevels() {
       names: ['Carry-on Luggage', 'Shopping Bag', 'Folding Umbrella'],
       zhn: ['手提行李', '购物袋', '折叠雨具'],
       modes: [['clear', 'barrier'], ['trap'], ['clear', 'hide']],
-      par: 37, gold: 29, budget: 2,
+      par: 37, gold: 29, budget: 3,
       tiles: {
-        '#': ['rail', '#'], S: ['sign', '#'], F: ['fence', '#'], L: ['luggage', '1']
+        '#': ['rail', '#'], S: ['sign', '#'], F: ['fence', '#'], L: ['luggage', '1'], G: ['gate', '1']
       },
-      // 上方通道需要搬行李。中央通道要看准人群经过的时间，再选拐弯方向。
+      // 换乘口 G 需要行李或雨伞开启。中央通道可以利用人群掩护，东面要连续换乘。
       map: [
         '##....F.....S..#',
-        '.Pc.#.F.#a#...L.',
+        '.Pc.#.F.#a#.G.L.',
         '..#.#..L#.###.#.',
         'b.#...#.#...#.#.',
         '..#.S.#.E.#.#...',
-        '#..a....#.#...#c',
-        '#LF#......S##.#.',
-        '#..F.......#...#',
+        '#..a....#.#G..#c',
+        '#LF#..c...S##.#.',
+        '#..F.......G...#',
         '#.##..##F..#b.L#',
         '....#.......#.##',
-        '.b..S.###c#.#...',
-        '.#.L..#a..#..#..',
+        '##G#SG###G#F#G##',
+        '.#.L..#a..#.....',
         '.#.#..#.#.FS.#..',
-        'c..#..L.#....#X.',
+        'c..#..L.#..G.#X.',
         '.#...##.#.##....',
         '###.....S...#..#'
       ],

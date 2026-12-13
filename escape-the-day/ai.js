@@ -202,7 +202,11 @@ const AI = (() => {
   }
 
   function ambush(s) {
-    const route = path(s, s.p, s.l.exit);
+    // Infer the passenger's route through closed gates. Granny still has to
+    // reach the marked junction on the real board, with no shortcuts through walls.
+    const route = path(s, s.p, s.l.exit) ?? path({
+      ...s, g: s.g.map((v, z) => hp(s, z) ? "." : v)
+    }, s.p, s.l.exit);
     if (!route?.length) return null;
     const next = adj(s, s.p, s.lastDir);
     let best = null, bestCost = Infinity;

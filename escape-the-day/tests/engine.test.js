@@ -480,6 +480,7 @@ test("all fifteen item definitions expose exactly the targets accepted by the tu
     s.inv = [0, 1, 2];
     if (k === 3) s.charge = {type: "roar"};
     place(s, 31, obstacle, k === 0 ? "b" : "1");
+    if (k === 3) place(s, 49, "speaker", "1");
     const highlights = E.actions(s);
     for (const [slot, modes] of s.l.modes.entries()) {
       for (const mode of modes) {
@@ -526,4 +527,39 @@ test("seeded action sweeps preserve legal positions, one-turn increments and adj
       }
     }
   }
+});
+
+test("expo speakers and double stands need different tools and cannot be moved by hand", () => {
+  const s = arena(3);
+  place(s, 31, "speaker", "1");
+  place(s, 41, "stand", "2");
+  s.inv = [0, 1, 2];
+  reject(s, interact(31), interact(41), use("clear", 41), use("clear", 31, 1), use("clear", 31, 2));
+  const quiet = step(s, use("clear", 31));
+  assert.equal(quiet.shield, 0);
+  assert.ok(E.pass(quiet, 31));
+  assert.ok(!E.pass(quiet, 41));
+  for (const slot of [1, 2]) assert.ok(E.pass(step(s, use("clear", 41, slot)), 41));
+});
+
+test("jammed gates take luggage or an umbrella, bags and manual interaction cannot open them", () => {
+  const s = arena(4);
+  place(s, 31, "gate", "1");
+  s.inv = [0, 1, 2];
+  reject(s, interact(31), use("clear", 31, 1));
+  for (const slot of [0, 2]) {
+    const opened = step(s, use("clear", 31, slot));
+    assert.ok(E.pass(opened, 31));
+    assert.equal(opened.used, 1);
+    assert.equal(opened.hide, 0);
+  }
+  assert.equal(E.pass(step(s, use("hide", 40, 2)), 31), false);
+});
+
+test("the trio can now hand off work at three clear tiles but not through a partition", () => {
+  const s = arena(2, 40, 37);
+  assert.equal(step(s).slow, 1);
+  place(s, 39, "partition", "1");
+  assert.equal(step(s).slow, 0);
+  assert.equal(step(arena(2, 40, 36)).slow, 0);
 });

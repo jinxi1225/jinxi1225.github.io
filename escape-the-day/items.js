@@ -20,21 +20,31 @@ const ITEMS = ((board) => {
       {barrier: 3, damage: 1, targets: ["chairs", "papers", "partition", "whiteboard"]}
     ],
     expo: [
-      {shield: 3},
-      {range: 3, interrupt: true, damage: 1, targets: ["stand"]},
-      {barrier: 3, damage: 1, targets: ["stand"]}
+      {shield: 3, damage: 1, targets: ["speaker"]},
+      {range: 3, interrupt: true, damage: 2, targets: ["stand"]},
+      {barrier: 3, damage: 2, targets: ["stand"]}
     ],
     mtr: [
-      {barrier: 3, damage: 1, targets: ["luggage"]},
+      {barrier: 3, damage: 1, targets: ["luggage", "gate"]},
       {trap: 3},
-      {hide: 2, damage: 1, targets: ["luggage"]}
+      {hide: 2, damage: 1, targets: ["luggage", "gate"]}
     ]
   };
   const hands = new Set(["bush", "books", "chairs", "stand", "luggage"]);
 
+  // Shared by the controls, field guide and tests. No range or inventory
+  // check here, so tapping a distant obstacle can explain how to open it.
+  function byHand(type, hp) {
+    return hands.has(type) && hp <= 1;
+  }
+  function toolsFor(level, type) {
+    return rules[level.theme].flatMap((item, id) =>
+      level.modes[id].includes("clear") && item.targets?.includes(type) ? [id] : []);
+  }
+
   function canInteract(s, z) {
     return board.inside(s, z) && board.dist(s, s.p, z) === 1 &&
-      z !== s.e && hands.has(board.tile(s, z)) && board.hp(s, z) <= 1;
+      z !== s.e && byHand(board.tile(s, z), board.hp(s, z));
   }
 
   function freeFloor(s, z) {
@@ -129,7 +139,7 @@ const ITEMS = ((board) => {
     return cells;
   }
 
-  return {rules, canInteract, legal, apply, candidates};
+  return {rules, byHand, toolsFor, canInteract, legal, apply, candidates};
 })(typeof module !== "undefined" ? require("./ai.js") : AI);
 
 if (typeof module !== "undefined") module.exports = ITEMS;
