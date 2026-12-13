@@ -25,14 +25,14 @@ const UI = (() => {
 
   // Stacked arcade lettering. Each binary row describes one line of pixels.
   const letters = {
-    R:[30,31,27,31,30,27,27], U:[27,27,27,27,27,31,14],
-    N:[99,115,123,127,111,103,99], H:[27,27,27,31,27,27,27],
-    K:[27,27,30,28,30,27,27], '!':[7,7,7,7,2,0,7]
+    R:[126,127,99,126,124,110,103], U:[51,51,51,51,51,63,30],
+    N:[195,227,243,219,207,199,195], H:[51,51,51,63,51,51,51],
+    K:[99,102,108,120,108,102,99], '!':[7,7,7,7,2,0,7]
   };
   function word(label,x,y,w,h,color,side) {
     let path='', col=0;
     for(const letter of label) {
-      const width = letter==='N'?7:letter==='!'?3:5;
+      const width = Math.max(...letters[letter]).toString(2).length;
       letters[letter].forEach((bits,row)=>{
         for(let i=0;i<width;i++) if(bits & (1<<(width-i-1))) path+=`M${col+i} ${row}h1.02v1.02h-1.02z`;
       });
@@ -57,8 +57,8 @@ const UI = (() => {
       ${zh ? `<g text-anchor="middle" font-family="sans-serif" font-weight="1000" font-size="105" transform="translate(310 90) scale(1.36 1)" stroke-linejoin="round">
         <text y="6" fill="${ink}" stroke="${ink}" stroke-width="17">逃离</text>
         <text fill="url(#snow)" stroke="${ink}" paint-order="stroke" stroke-width="14">逃离</text>
-      </g>` : word('RUN',56,9,247,81,'snow','#598dcd')+word('HKU',334,9,221,81,'snow','#598dcd')}
-      ${word(zh?'HKU!':'RUN',117,109,386,81,'sun','#d65419')}
+      </g>` : word('RUN',53,9,249,81,'snow','#598dcd')+word('HKU',348,9,213,81,'snow','#598dcd')}
+      ${word(zh?'HKU!':'RUN',124,109,372,81,'sun','#d65419')}
       <path stroke="${ink}" stroke-width="6" fill="#ffda42" d="M18 120h79v15H18zM42 151h55v12H42zm481 -31h79v15h-79zm0 31h55v12h-55z"/>
       ${sparkle(20,55,.95)}${sparkle(34,23,.5)}${sparkle(587,59,.9)}${sparkle(577,92,.45)}
     </g>

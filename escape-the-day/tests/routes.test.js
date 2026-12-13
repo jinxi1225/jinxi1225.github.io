@@ -7,32 +7,17 @@ const E = require('../engine.js');
 const Save = require('../save.js');
 const primary = require('./solutions.json');
 
-// A second path per map. U R D L = move, W = wait. Slot and cell indices start at 0.
-const moves = keys => [...keys].map(key => key === 'W'
-  ? { t: 'wait' } : { t: 'move', d: 'URDL'.indexOf(key) });
-const use = (slot, mode, z) => ({ t: 'item', slot, mode, z });
-const alternate = [
-  // Throw the breakfast down the trail, then take the west path.
-  [...moves('UUU'), use(0, 'lure', 57), ...moves('LUURURURRRR')],
-  // Avoid the busy central aisle entirely.
-  moves('LUUUUUUUURRRRDRRURR'),
-  // Open the eastern partition instead of bracing for Extra Work.
-  [...moves('RRRRRDD'), use(0, 'clear', 43), ...moves('RRRDDDRDDRDDL')],
-  // Absorb the roar and detour around the west booth.
-  [...moves('RUU'), use(0, 'shield', 143), ...moves('ULLUURRUURRRRRRUUURUURR')],
-  // Clear a suitcase by hand, then use the upper concourse.
-  [...moves('R'), use(0, 'hide', 18), ...moves('RURRDDRW'), { t: 'interact', z: 39 },
-    ...moves('RDDRRURRDDRRDDDDDRDDD')]
-];
+const alternate = require('./alternates.json');
+const Items = require('../items.js');
 
 // The primary runs deliberately exercise signature encounters, even if a shorter
 // bypass exists. Keep this list in sync when redesigning a route.
 const encounters = [
-  ['chargeWarning', 'charge', 'crash'],
-  ['predict', 'clear'],
+  ['chargeWarning', 'charge', 'clear'],
+  ['predict', 'trap', 'slipped', 'clear'],
   ['extra', 'barrier', 'slow', 'clear'],
-  ['roarWarning', 'interrupt', 'roar'],
-  ['ambush', 'hide', 'barrier', 'slipped']
+  ['roarWarning', 'roar', 'slow', 'clear'],
+  ['ambush', 'hide', 'clear', 'slipped']
 ];
 
 function replay(k, actions) {
@@ -79,11 +64,13 @@ test('all maps have replays, distinct spawns, reachable items and valid special 
     assert.equal(new Set([l.p, l.e, l.exit]).size, 3);
     assert.ok(E.path(s, l.p, l.e)?.length);
     assert.deepEqual(new Set(Object.values(l.items)), new Set([0, 1, 2]));
-    for (const z of Object.keys(l.items)) assert.ok(E.path(s, l.p, Number(z)), `${l.name} item ${z}`);
+    // Some supplies and junctions are on the far side of an item obstacle.
+    const open = { ...s, g: s.g.map((v, z) => E.hp(s, z) ? '.' : v) };
+    for (const z of Object.keys(l.items)) assert.ok(E.path(open, l.p, Number(z)), `${l.name} item ${z}`);
     assert.ok(l.gold <= l.par);
     for (const z of l.ambush) {
-      assert.ok(E.path(s, l.e, z));
-      assert.ok([0, 1, 2, 3].filter(d => E.pass(s, E.adj(s, z, d))).length >= 3, 'ambush junction');
+      assert.ok(E.path(open, l.e, z));
+      assert.ok([0, 1, 2, 3].filter(d => E.pass(open, E.adj(open, z, d))).length >= 3, 'ambush junction');
     }
     l.crowd.forEach((z, i) => {
       assert.equal(E.dist(s, z, l.crowd[(i + 1) % l.crowd.length]), 1);
@@ -92,10 +79,43 @@ test('all maps have replays, distinct spawns, reachable items and valid special 
   });
 });
 
+// Conservative lower bound. Even a player who can ignore pursuit and open
+// all hand-cleared obstacles and boar-breakable rocks for free must use items.
+// Flood by cost, giving each remaining breakable only one point (even at 2 HP).
+function minimumTools(s) {
+  const cost = s.g.map((v,z) => {
+    if (v === '#') return Infinity;
+    const type = E.tile(s,z);
+    if (!E.hp(s,z) || Items.byHand(type,E.hp(s,z))) return 0;
+    if (s.l.theme === 'forest' && type !== 'trunk') return 0;
+    assert.ok(Items.toolsFor(s.l,type).length, 'missing tool for '+type);
+    return 1;
+  });
+  const best = s.g.map(() => Infinity);
+  best[s.p] = 0;
+  const queue = [s.p];
+  for (let i=0; i<queue.length; i++) {
+    const z = queue[i];
+    for (let d=0; d<4; d++) {
+      const next = E.adj(s,z,d);
+      if (next < 0 || best[next] <= best[z]+cost[next]) continue;
+      best[next] = best[z]+cost[next];
+      queue.push(next);
+    }
+  }
+  return best[s.l.exit];
+}
+
 levels.forEach((l, k) => {
+  test(l.name+' · even unrestricted hand clearing cannot bypass item use', t => {
+    const count = minimumTools(E.init(l,k));
+    assert.ok(Number.isFinite(count) && count >= ([1, 1, 2, 1, 2][k] ?? 1));
+    t.diagnostic('Item lower bound '+count);
+  });
   test(`${l.time} ${l.name} · three-star run and alternate path`, t => {
     const a = replay(k, primary[k]);
     const b = replay(k, alternate[k]);
+    assert.ok(a.state.used >= 1 && b.state.used >= 1);
     assert.equal(a.stars, 3);
     assert.ok(b.stars >= 1);
     for (const event of encounters[k]) assert.ok(a.events.has(event), `expected ${event}`);

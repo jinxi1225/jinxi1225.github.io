@@ -49,16 +49,17 @@ const I18N = {
   tutorial:['First Steps','新手教学'], basics:['How to Play','游戏指南'], controls:['Controls','操作'], guide:['Replay Tutorial','重看教程'],
   help1:['One action per turn. Walk one tile, use an item, interact or wait. Your pursuer acts next. Contact means capture. Reach the exit first to escape.','每回合可移动一格、使用道具、互动或等待，随后追逐者行动。相遇即失败，率先抵达出口即获胜。'],
   help2:['Move with WASD, arrow keys, adjacent tiles or the direction pad. Space waits. Interact clears marked obstacles. R restarts with confirmation.','用 WASD、方向键、相邻格或十字键移动。空格等待。「互动」清理标记障碍。按 R 可确认重开。'],
-  help3:['Tap a slot or press 1–4. Pick an effect, then a marked tile. Esc cancels or pauses. Inspecting the board costs no turns.','点击背包或按 1–4，选好效果后再点目标。Esc 取消或暂停。查看地图不会消耗回合。'],
+  help3:['Tap a slot or press 1–4. Pick an effect, then a marked tile. Esc cancels or pauses. Tap a blocked tile to see which item opens it.','点击背包或按 1–4，选好效果后再点目标。Esc 取消或暂停。点击障碍可免费查看需要的道具。'],
   help4:['Stars reward escape, speed and efficient item use. Continue starts your saved level from turn zero.','逃脱、速度和道具使用效率决定星级。「继续游戏」会从已保存关卡的起点开始。'],
   floor:['Open path','地面'], tree:['Tree','树木'], rock:['Boulder','落石'], trunk:['Log','粗树干'], slope:['Slope','土坡'], bush:['Bush','灌木丛'],
   shelf:['Bookshelf','书架'], books:['Book pile','书堆'], stairs:['Stairs','阶梯'], divider:['Divider','阅览隔断'],
   desk:['Desk','课桌'], papers:['Handouts','讲义堆'], whiteboard:['Whiteboard','白板'], chairs:['Chairs','折叠桌椅'], partition:['Partition','隔断'],
   panel:['Sound baffle','隔音挡板'], pillar:['Pillar','立柱'], stand:['Display stand','展板'], rail:['Rail','扶手'], sign:['Sign','指示牌'],
   fence:['Fence','围栏'], luggage:['Suitcase','行李箱'], crowd:['Crowd','人群'], exit:['Exit','出口'], player:['You','你'],
+  needs:['Clear with','清障道具'], byHand:['By hand','可徒手互动'],
   solid:['Blocked','永久障碍'], coverTag:['Cover','掩护'], penalty:['Slows pursuit','追逐者减速'], durability:['Durability','耐久'],
   obstacle:['Temporary barrier','临时路障'], snare:['Trap','陷阱'], left:['Left','左'], right:['Right','右'], up:['Up','上'], down:['Down','下'],
-  totalStars:['Stars','星级'], speaker:['Sound','声音'], saved:['Progress saved','已保存进度'], studentAction:['Choose your action','请选择行动'],
+  totalStars:['Stars','星级'], speaker:['Speaker','音箱'], gate:['Jammed gate','卡住的闸机'], saved:['Progress saved','已保存进度'], studentAction:['Choose your action','请选择行动'],
   twoStars:['Two stars','二星'], threeStars:['Three stars','三星']
 };
 const TUTORIAL = [
@@ -67,5 +68,5 @@ const TUTORIAL = [
   [['Watch the boar','留意野猪'],['Find the boar on the board. It follows the shortest open path. You lose if you share a tile, even mid-charge.','找到地图上的野猪。它会走最短路线，冲撞途中碰到你也算失败。']],
   [['Use your bag','使用背包'],['Tap a slot or press 1–4. Select an effect and tap a highlighted tile. Breakfast lures the boar for two actions.','点击道具栏或按 1–4，选择效果后点高亮格。早餐可引开野猪两次行动。']],
   [['Dodge the charge','躲避冲撞'],['Striped tiles show the next charge. Move off the line or throw breakfast. Check Details for skill timing.','条纹格标出下次冲撞路径。离开直线或扔出早餐。展开详情可看技能时机。']],
-  [['Reach the exit','逃到出口'],['Step onto the glowing gate to win immediately. Use Interact to remove nearby bushes, or walk through them for cover.','踩到发光的出口就立即获胜。可用「互动」清除相邻灌木，也可穿过去获得掩护。']]
+  [['Reach the exit','逃到出口'],['Keep a stone for a log with one gold bar. Stand beside it, choose Stone → Clear obstacle, then tap the log. Head for the glowing exit.','留一块石头给只有一条金色耐久的树干。站在旁边，选择「石块」→「清除障碍」，点树干，走向发光出口。']]
 ];

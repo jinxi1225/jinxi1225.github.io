@@ -118,6 +118,8 @@ def start(page):
 
 
 def new_student(page):
+    expect(page).to_have_title("Run HKU Run")
+    expect(page.locator(".logo")).to_have_attribute("aria-label", "Run HKU Run")
     expect(control(page, "newGame")).to_have_text("New Game")
     expect(control(page, "resume")).to_be_disabled()
     control(page, "select").click()
@@ -126,6 +128,8 @@ def new_student(page):
 
     control(page, "language").click()
     expect(control(page, "newGame")).to_have_text("开始游戏")
+    expect(page).to_have_title("逃离HKU！")
+    expect(page.locator(".logo")).to_have_attribute("aria-label", "逃离HKU！")
     page.reload()
     expect(page.locator("html")).to_have_attribute("lang", "zh-Hans")
     control(page, "settings").click()
@@ -164,6 +168,9 @@ def new_student(page):
 
 
 def check_turns(page):
+    cell(page, 25).click()
+    expect(page.locator("#toast")).to_contain_text("Stone")
+    ready(page, 0)
     # Level one starts on the bottom row, with breakfast one tile above.
     page.keyboard.press("ArrowDown")
     ready(page, 0)
@@ -243,6 +250,11 @@ def campaign(page):
         check_width(page)
         ready(page, 0)
         expect(page.locator(".cell")).to_have_count((8 + 2 * k) ** 2)
+        if k >= 2:
+            art = page.locator(f".cell .foe .pursuer-{k}")
+            expect(art).to_be_visible()
+            assert "pursuers.svg" in art.evaluate("el => getComputedStyle(el).backgroundImage")
+            assert art.evaluate("el => getComputedStyle(el).backgroundPositionX") == f"{(k-2)*50}%"
         if k == 3:  # A removable stand is directly above this starting point.
             action(page, {"t": "interact", "z": 156})
             ready(page, 1)

@@ -249,6 +249,10 @@ body[data-theme=mtr]{--ground:#254463;--frame:#101d38;--accent:#70e5db}
 .danger-mark{top:0;bottom:auto;right:0;background:#ad271d;color:white}
 .hp{display:flex;bottom:4%;left:17%;width:66%;gap:2px;justify-content:center}
 .hp u{height:5px;background:#ffc02b;border:1px solid #523126;width:40%}
+/* A gold padlock distinguishes item-only obstacles from hand interactions. */
+.tool-mark{position:absolute;z-index:4;top:2%;right:3%;width:32%;height:38%;background:var(--ink);clip-path:polygon(20% 0,80% 0,80% 35%,100% 35%,100% 100%,0 100%,0 35%,20% 35%)}
+.tool-mark:before,.tool-mark:after{content:"";position:absolute;background:#ffdb4e;inset:44% 12% 10%}
+.tool-mark:after{inset:10% 32% 56%;background:transparent;border:1px solid #ffdb4e;border-bottom:0}
 .crack{left:44%;top:15%;height:60%;width:20%;background:#3b2b46;clip-path:polygon(0 0,50% 0,90% 45%,50% 60%,100% 100%,5% 58%,50% 47%)}
 .pack{width:100%;gap:6px;margin-top:2px}
 .slot{position:relative;flex:1;min-width:0;height:67px;padding:4px;gap:4px;font-size:18px;line-height:.92;text-align:left}

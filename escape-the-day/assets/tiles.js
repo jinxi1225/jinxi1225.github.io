@@ -384,7 +384,29 @@ const Tiles = (() => {
     box('#ffd88c',4,2,24); box(lemon,11,11,10,3); box('#a75e52',12,12,8);
   }
 
+  // Foam can silence a speaker and free the aisle.
+  function speaker(){
+    slab(ink,6,2,20,27,2); slab('#7d558a',7,3,18,24,2);
+    box('#bf97bc',9,3,14); box('#432c59',8,6,16,20);
+    oval(ink,12,5,8,7); oval(orange,13,6,6,5); oval(lemon,14,6,4,3);
+    oval(ink,8,11,16,15); oval('#c04969',9,12,14,13);
+    oval('#552344',11,14,10,9); oval(orange,13,16,6,5);
+    box(lemon,14,16,4,2);
+    for(const x of [2,28]){
+      box(lemon,x,13,2,8); box(orange,x===2?4:26,11,2,2); box(orange,x===2?4:26,21,2,2);
+    }
+  }
+
   // Night platform
+  function gate(){
+    for(const x of [2,22]){
+      slab(navy,x,4,8,24); box(steel,x+1,8,6,17); box(mist,x+1,5,6,4);
+      box('#4ed4ee',x+2,6,4,2); box('#a5c9de',x+1,10,2,14);
+    }
+    slab(ink,5,11,22,11); box(wine,6,12,20,9); box(red,6,12,20,7);
+    box('#ff8766',6,12,20);
+    line(white,13,13,17,17,2); line(white,13,17,17,13,2);
+  }
   function rail(){
     box(navy,2,6,28,21);box('#3b4b63',3,7,26,18);
     for(let x=4;x<28;x+=6) {
@@ -607,7 +629,7 @@ const Tiles = (() => {
   }
 
   const props={tree,rock,trunk,slope,bush,shelf,books,stairs,divider,desk,papers,
-    whiteboard,chairs,partition,panel,pillar,stand,rail,sign,fence,luggage,crowd,exit,barrier,trap};
+    whiteboard,chairs,partition,panel,pillar,stand,speaker,gate,rail,sign,fence,luggage,crowd,exit,barrier,trap};
   const icons=[[breakfast,stone,branch],[book,assignments,cart],
     [draft,markers,board],[foam,folder,poster],[carryon,bag,umbrella]];
   const cache=new Map();
