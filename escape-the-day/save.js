@@ -1,12 +1,12 @@
 // Keep saves independent of the current board. Continue starts a fresh attempt.
-const Save = ((levels) => {
+const Save = ((levels,student) => {
   'use strict';
   const key = 'escape-the-day.v1';
 
   function defaults() {
     return {
       lang: 'en', name: '',
-      look: { body: 0, hair: 0, shirt: '#fff2ce', bag: '#ef5141' },
+      look: student.preset(),
       music: true, sfx: true, volume: 45, reduced: false,
       unlocked: 1, last: null, best: [], tutorial: false
     };
@@ -35,12 +35,7 @@ const Save = ((levels) => {
       if (typeof raw[field] === 'boolean') data[field] = raw[field];
     }
     if (Number.isFinite(raw.volume)) data.volume = Math.max(0, Math.min(100, raw.volume));
-    if (integer(raw.look?.body, 0, 2)) data.look.body = raw.look.body;
-    if (integer(raw.look?.hair, 0, 3)) data.look.hair = raw.look.hair;
-    for (const part of ['shirt', 'bag']) {
-      const color = raw.look?.[part];
-      if (typeof color === 'string' && /^#[a-f0-9]{6}$/i.test(color)) data.look[part] = color;
-    }
+    data.look = student.clean(raw.look);
     if (integer(raw.unlocked, 1, levels.length)) data.unlocked = raw.unlocked;
     if (Array.isArray(raw.best)) {
       data.best = raw.best.slice(0, levels.length).map(result);
@@ -92,6 +87,7 @@ const Save = ((levels) => {
   }
 
   return { load, write, stars, record, reset };
-})(typeof module !== 'undefined' ? require('./levels.js') : LEVELS);
+})(typeof module !== 'undefined' ? require('./levels.js') : LEVELS,
+   typeof module !== 'undefined' ? require('./assets/student.js') : Student);
 
 if (typeof module !== 'undefined') module.exports = Save;
