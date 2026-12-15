@@ -27,7 +27,7 @@ const UI = (() => {
   const letters = {
     R:[126,127,99,126,124,110,103], U:[51,51,51,51,51,63,30],
     N:[195,227,243,219,207,199,195], H:[51,51,51,63,51,51,51],
-    K:[99,102,108,120,108,102,99], '!':[7,7,7,7,2,0,7]
+    K:[99,102,108,120,108,102,99], e:[0,0,30,51,63,48,31], r:[0,0,27,31,24,24,24]
   };
   function word(label,x,y,w,h,color,side) {
     let path='', col=0;
@@ -47,18 +47,19 @@ const UI = (() => {
     </g>`;
   }
   const sparkle=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" fill="#fff7a5" stroke="${ink}" stroke-width="3" d="M0 -19h5v9h5v5h9V5h-9v5H5v9H-5v-9h-5V5h-9V-5h9v-5h5v-9Z"/>`;
+  const title=zh=>zh?'奔跑吧！HKUer':'Run HKU Run';
   function logo(zh) {
-    return `<svg class="logo" role="img" aria-label="${zh?'逃离HKU！':'Run HKU Run'}" viewBox="0 0 620 293" xmlns="http://www.w3.org/2000/svg">
+    return `<svg class="logo" role="img" aria-label="${title(zh)}" viewBox="0 0 620 293" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="snow" x1="0" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".59" stop-color="#fffef3"/><stop offset=".6" stop-color="#d4f2ff"/><stop offset="1" stop-color="#a4ddf6"/></linearGradient>
       <linearGradient id="sun" x1="0" x2="0" y2="1"><stop stop-color="#fff797"/><stop offset=".26" stop-color="#ffdf43"/><stop offset=".56" stop-color="#ffd02b"/><stop offset=".565" stop-color="#ffb318"/><stop offset="1" stop-color="#ff9612"/></linearGradient>
     </defs>
     <g transform="translate(12 16) rotate(-4 305 128) skewX(-7)">
-      ${zh ? `<g text-anchor="middle" font-family="sans-serif" font-weight="1000" font-size="105" transform="translate(310 90) scale(1.36 1)" stroke-linejoin="round">
-        <text y="6" fill="${ink}" stroke="${ink}" stroke-width="17">逃离</text>
-        <text fill="url(#snow)" stroke="${ink}" paint-order="stroke" stroke-width="14">逃离</text>
+      ${zh ? `<g text-anchor="middle" font-family="sans-serif" font-weight="1000" font-size="105" transform="translate(326 90) scale(1.18 1)" stroke-linejoin="round">
+        <text y="6" fill="${ink}" stroke="${ink}" stroke-width="17">奔跑吧！</text>
+        <text fill="url(#snow)" stroke="${ink}" paint-order="stroke" stroke-width="14">奔跑吧！</text>
       </g>` : word('RUN',53,9,249,81,'snow','#598dcd')+word('HKU',348,9,213,81,'snow','#598dcd')}
-      ${word(zh?'HKU!':'RUN',124,109,372,81,'sun','#d65419')}
+      ${word(zh?'HKUer':'RUN',124,109,372,81,'sun','#d65419')}
       <path stroke="${ink}" stroke-width="6" fill="#ffda42" d="M18 120h79v15H18zM42 151h55v12H42zm481 -31h79v15h-79zm0 31h55v12h-55z"/>
       ${sparkle(20,55,.95)}${sparkle(34,23,.5)}${sparkle(587,59,.9)}${sparkle(577,92,.45)}
     </g>
@@ -67,9 +68,9 @@ const UI = (() => {
       <path fill="#ff5342" d="M-129 -24h258v44h-258z"/>
       <path fill="none" stroke="#ff9c61" stroke-width="3" d="M-126 -20h253"/>
       <path fill="none" stroke="#c63033" stroke-width="5" d="M-126 15h253"/>
-      <text x="0" y="8" fill="#fffeed" stroke="none" text-anchor="middle" font-family="sans-serif" font-weight="1000" font-size="${zh?25:30}" letter-spacing="${zh?1:3}">${zh?'Run HKU Run':'逃离HKU！'}</text>
+      <text x="0" y="8" fill="#fffeed" stroke="none" text-anchor="middle" font-family="sans-serif" font-weight="1000" font-size="${zh?25:23}" letter-spacing="${zh?1:0}">${title(!zh)}</text>
       ${sparkle(-102,-2,.55)}${sparkle(102,-2,.55)}
     </g></svg>`;
   }
-  return {icon, logo};
+  return {icon, logo, title};
 })();

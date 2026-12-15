@@ -28,7 +28,7 @@
     noticeTimer=setTimeout(()=>$('#toast').textContent='',2400);
   }
   function sync() {
-    document.title=zh()?'逃离HKU！':'Run HKU Run';
+    document.title=UI.title(zh());
     document.documentElement.lang=zh()?'zh-Hans':'en';
     document.body.classList.toggle('reduced',prefs.reduced);
     Sound.configure(prefs,s?.l.art ?? -1);
@@ -57,7 +57,7 @@
           key==='resume'&&prefs.last===null?'disabled':'')).join('')}
         </nav>
       </div>
-      <footer><div class="keyguide"><kbd>↑</kbd><kbd>↓</kbd> ${t('choose')} <kbd>Enter</kbd> ${t('confirm')}</div><span>${document.title} <b>v1.1</b></span></footer>
+      <footer><div class="keyguide"><kbd>↑</kbd><kbd>↓</kbd> ${t('choose')} <kbd>Enter</kbd> ${t('confirm')}</div><span>${document.title} <b>v1.2</b></span></footer>
     </section>`;
     menuIndex=0;
   }
@@ -88,30 +88,89 @@
     app.getAnimations({subtree:true}).forEach(anim=>anim.cancel());
     dismiss();
   }
+  // Keep a draft per appearance. Switching presets or cancelling never
+  // overwrites a saved look. Only the main action below writes to storage.
+  let drafts;
+  const choices = {
+    body:['male','female','neutral'], bottom:['pants','skirt'],
+    hair:Student.styles, expression:Student.faces,
+    dye:Student.dyes, shirt:Student.shirts, bag:Student.bags
+  };
+  function options(field) {
+    const values=choices[field];
+    const swatches=values[0].startsWith('#');
+    const icons=field==='hair'||field==='expression';
+    const current=preview[field];
+    const buttons=values.map((v,i)=>{
+      const val=swatches?v:field==='body'?[1,2,0][i]:i;
+      const label=swatches?t(field)+' · '+t(v):t(v);
+      const content=swatches?'':icons?Student.sample(field,i,preview):label;
+      return button('style',content,swatches?'swatch':icons?'pick sample':'pick',
+        `data-field="${field}" data-value="${val}" title="${label}" aria-label="${label}" aria-pressed="${current===val}" ${swatches?'style="--hue:'+v+'"':''}`);
+    }).join('');
+    return `<div class="option opt-${field}" role="group" aria-label="${t(field)}" ${field==='bottom'&&preview.body!==2?'hidden':''}>
+      <strong>${t(field)}${icons?`<small>${t(values[current])}</small>`:''}</strong>
+      <div class="picks">${buttons}</div></div>`;
+  }
   function customize() {
+    drafts=[0,1,2].map(id=>Student.preset(id));
     preview={...prefs.look};
-    const group=(field,options)=>`<div class="option"><strong>${t(field)}</strong>
-      <div class="picks">${options.map((v,i)=>{
-        const isColor=v.startsWith('#');
-        const label=isColor?t(field)+' '+(i+1):v;
-        const val=isColor?v:i;
-        return button('style',isColor?'':v,isColor?'swatch':'pick',
-          `data-field="${field}" data-value="${val}" aria-label="${label}" aria-pressed="${preview[field]===val}" ${isColor?'style="--hue:'+v+'"':''}`);
-      }).join('')}</div></div>`;
-    panel('custom',t('student'),`
+    drafts[preview.body]=preview;
+    const back=s?'pause':'dismiss';
+    panel('custom',t(s?'editStudent':'student'),`
       <div class="designer">
-        <div class="avatar" id="avatar">${Characters.player(preview)}</div>
-        <div class="fields">
-          <label for="nickname">${t('name')}</label>
-          <input id="nickname" maxlength="16" autocomplete="off" placeholder="${t('defaultName')}" value="${esc(prefs.name)}">
-          ${group('body',['neutral','male','female'].map(t))}
-          ${group('hair',['01','02','03','04'])}
-          ${group('shirt',['#fff2ce','#41bc97','#f57089','#589bf5','#ffd039'])}
-          ${group('bag',['#ef5141','#ffb02a','#427ab6','#8361c9'])}
+        <div class="id-card">
+          <div class="portrait-box">
+            <div class="avatar" id="avatar">${Characters.player(preview)}</div>
+            ${square('restoreLook','restart','restoreLook','restore')}
+          </div>
+          <div class="identity">
+            <label for="nickname">${t('name')}</label>
+            <input id="nickname" maxlength="16" autocomplete="off" placeholder="${t('defaultName')}" value="${esc(prefs.name)}">
+            ${options('body')}${options('bottom')}
+          </div>
+        </div>
+        <div class="wardrobe">
+          ${options('hair')}${options('dye')}${options('expression')}
+          ${options('shirt')}${options('bag')}
         </div>
       </div>
       <p class="muted">${t('lookHint')}</p>
-      ${row(button('dismiss',t('back')),button('begin',t('begin')+icon('arrow'),'primary'))}`,'dismiss','wide');
+      ${row(button(back,t(s?'cancel':'back')),button('begin',t(s?'applyLook':'begin')+icon(s?'star':'arrow'),'primary'))}`,back,'studio');
+  }
+  function refreshLook() {
+    $('#avatar').innerHTML=Characters.player(preview);
+    $('.opt-bottom').hidden=preview.body!==2;
+    // Keep existing buttons (and keyboard focus) in place while repainting.
+    for (const el of dialog.querySelectorAll('[data-field]')) {
+      const {field,value}=el.dataset;
+      el.setAttribute('aria-pressed',String(preview[field])===value);
+      if(field==='hair') el.innerHTML=Student.sample(field,+value,preview);
+    }
+    for(const field of ['hair','expression']) {
+      $('.opt-'+field+' small').textContent=t(choices[field][preview[field]]);
+    }
+  }
+  function changeLook(el) {
+    const {field,value}=el.dataset;
+    if(field==='body') preview=drafts[+value];
+    else preview[field]=value.startsWith('#')?value:Number(value);
+    refreshLook();
+  }
+  function restoreLook() {
+    preview=Student.preset(preview.body);
+    drafts[preview.body]=preview;
+    refreshLook();
+  }
+  function saveStudent() {
+    prefs.name=$('#nickname').value.trim();
+    prefs.look={...preview};
+    if(!s) return startLevel(0);
+    // Changing clothes from Pause is cosmetic. Keep this exact board and turn.
+    persist();
+    lastTiles[s.p]=null;
+    repaint();
+    dismiss();
   }
   function selectLevel() {
     if(s) home();
@@ -190,7 +249,7 @@
     phase='PAUSED';
     panel('pause',t('paused'),`<p class="muted">${s.l.time} · ${levelName(s.k)} · ${t('turn')} ${s.turn}</p>
       <div class="stack">${button('dismiss',t('unpause'),'primary')}${button('restart',t('restart'))}
-      ${button('help',t('help'))}${button('settings',t('settings'))}
+      ${button('editStudent',t('editStudent'))}${button('help',t('help'))}${button('settings',t('settings'))}
       ${button('select',t('select'))}${button('menu',t('menu'))}</div>`);
   }
   function confirmReset() {
@@ -568,17 +627,7 @@
       else home();
       if(inSettings) settings();
     },
-    style:el=>{
-      const {field,value}=el.dataset;
-      preview[field]=value.startsWith('#')?value:Number(value);
-      for(const btn of el.parentNode.children) btn.setAttribute('aria-pressed',btn===el);
-      $('#avatar').innerHTML=Characters.player(preview);
-    },
-    begin:()=>{
-      prefs.name=$('#nickname').value.trim();
-      prefs.look=preview;
-      startLevel(0);
-    },
+    style:changeLook, restoreLook, editStudent:customize, begin:saveStudent,
     start:()=>{
       if(!s.k && !prefs.tutorial) {
         tutorialSource='level';

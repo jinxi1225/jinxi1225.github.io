@@ -117,6 +117,10 @@ def start(page):
     modal(page, "start").click()
 
 
+def style(page, field, value):
+    return modal(page, "style", f'[data-field="{field}"][data-value="{value}"]')
+
+
 def new_student(page):
     expect(page).to_have_title("Run HKU Run")
     expect(page.locator(".logo")).to_have_attribute("aria-label", "Run HKU Run")
@@ -128,8 +132,8 @@ def new_student(page):
 
     control(page, "language").click()
     expect(control(page, "newGame")).to_have_text("开始游戏")
-    expect(page).to_have_title("逃离HKU！")
-    expect(page.locator(".logo")).to_have_attribute("aria-label", "逃离HKU！")
+    expect(page).to_have_title("奔跑吧！HKUer")
+    expect(page.locator(".logo")).to_have_attribute("aria-label", "奔跑吧！HKUer")
     page.reload()
     expect(page.locator("html")).to_have_attribute("lang", "zh-Hans")
     control(page, "settings").click()
@@ -143,11 +147,23 @@ def new_student(page):
     name = page.locator("#nickname")
     name.press_sequentially("Ada R")
     expect(name).to_have_value("Ada R")
-    look = {}
-    for field, count in [("body", 3), ("hair", 4), ("shirt", 4), ("bag", 3)]:
+    avatar = page.locator("#avatar")
+    boy = avatar.inner_html()
+    expect(style(page, "body", 1)).to_have_attribute("aria-pressed", "true")
+    expect(style(page, "bottom", 1)).to_be_hidden()
+    style(page, "body", 2).click()
+    girl = avatar.inner_html()
+    assert boy != girl
+    expect(style(page, "hair", 1)).to_have_attribute("aria-pressed", "true")
+    expect(style(page, "bottom", 0)).to_have_attribute("aria-pressed", "true")
+    style(page, "bottom", 1).click()
+    assert avatar.inner_html() != girl
+    modal(page, "restoreLook").click()
+    assert avatar.inner_html() == girl
+    look = {"body": 2}
+    for field, count in [("hair", 6), ("dye", 6), ("expression", 6), ("bottom", 2), ("shirt", 7), ("bag", 5)]:
         choices = modal(page, "style", f'[data-field="{field}"]')
         assert choices.count() >= count
-        avatar = page.locator("#avatar")
         before = avatar.inner_html()
         choices.last.click()
         expect(choices.last).to_have_attribute("aria-pressed", "true")
@@ -155,9 +171,20 @@ def new_student(page):
         value = choices.last.get_attribute("data-value")
         look[field] = value if value.startswith("#") else int(value)
     preview = avatar.inner_html()
+    style(page, "body", 0).click()
+    expect(style(page, "bottom", 1)).to_be_hidden()
+    style(page, "body", 1).click()
+    assert avatar.inner_html() == boy
+    style(page, "body", 2).click()
+    assert avatar.inner_html() == preview
     modal(page, "begin").click()
     assert page.locator(".cell .hero").inner_html() == preview
+    assert page.locator(".student-card .art").inner_html() == preview
     assert saved(page)["name"] == "Ada R" and saved(page)["look"] == look
+    page.reload()
+    control(page, "resume").click()
+    assert page.locator(".cell .hero").inner_html() == preview
+    print("PASS two presets, neutral style, skirt, reset, customization and reloaded map", flush=True)
     start(page)
     for i in range(6):
         expect(page.locator(".lesson-slide b")).to_have_text(f"{i+1} / 6")
@@ -168,6 +195,14 @@ def new_student(page):
 
 
 def check_turns(page):
+    old = saved(page)
+    control(page, "pause").click()
+    modal(page, "editStudent").click()
+    style(page, "bottom", 0).click()
+    modal(page, "pause").click()
+    assert saved(page) == old
+    modal(page, "dismiss").click()
+    ready(page, 0)
     cell(page, 25).click()
     expect(page.locator("#toast")).to_contain_text("Stone")
     ready(page, 0)
@@ -179,6 +214,15 @@ def check_turns(page):
     page.keyboard.press("Space")   # Also press a different key during animation.
     page.keyboard.up("ArrowUp")
     ready(page, 1)
+    control(page, "pause").click()
+    modal(page, "editStudent").click()
+    style(page, "expression", 2).click()
+    changed = page.locator("#avatar").inner_html()
+    modal(page, "begin").click()
+    ready(page, 1)
+    assert saved(page)["look"] == {**old["look"], "expression": 2}
+    assert page.locator(".cell .hero").inner_html() == changed
+    assert page.locator(".student-card .art").inner_html() == changed
     expect(page.locator(".cell.hazard")).to_have_count(3)
     expect(control(page, "slot", ":enabled")).to_have_count(1)
     page.keyboard.press("1")
@@ -361,10 +405,19 @@ def touch_campaign(browser, url):
         modal(page, "toggle", '[data-key="reduced"]').tap()
         page.locator("#dialog .primary").tap()
         control(page, "newGame").tap()
+        for field, value in [("body", 2), ("hair", 3), ("dye", "#8a5eb0"), ("expression", 1), ("bottom", 1)]:
+            style(page, field, value).tap()
+        avatar = page.locator("#avatar").inner_html()
+        for width, height in [(320, 568), (390, 844), (375, 667)]:
+            page.set_viewport_size({"width": width, "height": height})
+            expect(modal(page, "begin")).to_be_in_viewport(ratio=0.99)
+            expect(page.locator("#avatar")).to_be_in_viewport(ratio=0.99)
+            assert page.locator("#dialog").evaluate("el => el.scrollWidth <= el.clientWidth")
         modal(page, "begin").tap()
         for k, route in enumerate(ROUTES):
             if k:
                 modal(page, "continue").tap()
+            assert page.locator(".cell .hero").inner_html() == avatar
             modal(page, "start").tap()
             if k == 0:
                 modal(page, "skip").tap()
@@ -383,6 +436,7 @@ def touch_campaign(browser, url):
                         control(page, "interact").tap()
                     cell(page, command["z"]).tap()
             expect(page.locator("#dialog-title")).to_have_text("逃脱成功")
+            assert page.locator("#dialog .ending .art").inner_html() == avatar
             record = saved(page)["best"][k]
             assert record["turn"] == len(route) and record["stars"] == 3
             print(f"PASS Chinese touch level {k+1}, {len(route)} turns, 3 stars", flush=True)
